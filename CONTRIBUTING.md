@@ -80,6 +80,14 @@ uv run python -m benchmarks.track03_eval
 
 Run `uv run ruff format src tests examples` to fix formatting automatically.
 
+To run Ruff and basic file checks on every commit, install the pre-commit hooks once:
+
+```bash
+uv run --with pre-commit pre-commit install
+```
+
+CI runs the Python checks on Python 3.11, 3.12, and 3.13.
+
 ## Workflow
 
 1. Sync with upstream and create a branch from `main`:

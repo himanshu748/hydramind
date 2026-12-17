@@ -13,10 +13,13 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path as FilePath
 from tempfile import gettempdir
-from typing import BinaryIO, TypedDict, cast
+from typing import BinaryIO, cast
 
 from neo4j import Record
 from neo4j.graph import Node, Path, Relationship
+
+# Pydantic (used by the MCP SDK for tool schemas) requires this TypedDict before Python 3.12.
+from typing_extensions import TypedDict
 
 from hydramind.conflict import detect_conflict_reason
 from hydramind.db import HydraDB

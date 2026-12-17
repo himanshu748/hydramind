@@ -153,6 +153,8 @@ All settings are listed in [Configuration](#-configuration) and
 | `.venv/bin/hydramind-ui` | Landing page at `http://127.0.0.1:8787/` and live dashboard at `/app`. |
 | `.venv/bin/python examples/demo.py` | End-to-end terminal demo on an isolated graph. |
 
+Each command accepts `--version` and `--help`, which work without HydraDB.
+
 HydraMind uses the official MCP Python SDK v2 and negotiates the sessionless
 `2026-07-28` protocol, so requests never depend on a handshake or server-side session.
 Every durable fact, relationship, and trust event lives in HydraDB. See the SDK's

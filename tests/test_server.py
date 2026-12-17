@@ -48,6 +48,7 @@ def test_http_entrypoint_forces_stateless_json_transport(
         captured.update(kwargs)
 
     monkeypatch.setattr(mcp, "run", capture_run)
+    monkeypatch.setattr("sys.argv", ["hydramind-http"])
     monkeypatch.setenv("HYDRAMIND_MCP_HOST", "127.0.0.1")
     monkeypatch.setenv("HYDRAMIND_MCP_PORT", "9876")
 

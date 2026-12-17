@@ -8,7 +8,8 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  ui:
+    name: UI build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,10 +23,21 @@ jobs:
         run: npm ci && npm run build
       - name: Verify the packaged UI matches its source
         run: git diff --exit-code -- ui/dist
+
+  python:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-      - name: Install Python and dependencies
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
         run: uv sync --extra dev --locked
       - name: Lint
         run: uv run ruff check src tests examples
@@ -35,5 +47,8 @@ jobs:
         run: uv run mypy src
       - name: Run database-independent tests
         run: uv run pytest -m 'not integration'
+      - name: Check the CLI starts without HydraDB
+        run: uv run hydramind --version
       - name: Build installable artifacts
+        if: matrix.python-version == '3.12'
         run: uv build

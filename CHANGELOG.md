@@ -9,6 +9,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `--version` and `--help` for `hydramind`, `hydramind-http`, and `hydramind-ui`.
+  The version now comes from package metadata (#3, #4).
+- CI tests Python 3.11, 3.12, and 3.13 (#5), and the repository ships pre-commit
+  hooks for Ruff and basic file checks (#6).
 - Documentation in `docs/`: architecture, graph model with ready-to-run Cypher
   queries, and trust model with a worked example.
 - CodeQL scanning for Python, TypeScript, and GitHub Actions.
@@ -23,6 +27,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Reorganized the README with a quickstart, architecture diagrams, roadmap, and
   contribution guidance.
+
+### Fixed
+
+- The MCP server failed to import on Python 3.11 because Pydantic rejects
+  `typing.TypedDict` before Python 3.12. Tool result types now use
+  `typing_extensions.TypedDict`.
 
 ## [0.3.0] - 2026-08-17
 

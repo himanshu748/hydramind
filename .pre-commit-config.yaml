@@ -1,0 +1,22 @@
+# Install once with: uv run --with pre-commit pre-commit install
+exclude: ^(ui/dist/|uv\.lock$|ui/package-lock\.json$|videos/.*/package-lock\.json$)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+  # Keep this rev in step with the ruff version in uv.lock so hooks and CI agree.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.2
+    hooks:
+      - id: ruff-check
+        files: ^(src|tests|examples)/
+      - id: ruff-format
+        files: ^(src|tests|examples)/

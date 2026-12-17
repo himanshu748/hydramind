@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 
+from hydramind import __version__
+from hydramind.cli import parse_args
 from hydramind.db import HydraDB, HydraDBError
 from hydramind.tools import (
     ConflictResult,
@@ -22,7 +24,7 @@ from hydramind.tools import (
 )
 
 LOGGER = logging.getLogger("hydramind")
-HYDRAMIND_VERSION = "0.3.0"
+HYDRAMIND_VERSION = __version__
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,6 +204,7 @@ def forget(
 def main() -> None:
     """Serve modern sessionless MCP and legacy-compatible MCP over local stdio."""
 
+    parse_args("hydramind", "Serve HydraMind's MCP tools over stdio.")
     _configure_logging()
     mcp.run(transport="stdio")
 
@@ -209,6 +212,7 @@ def main() -> None:
 def http_main() -> None:
     """Serve stateless Streamable HTTP for modern and legacy MCP clients."""
 
+    parse_args("hydramind-http", "Serve HydraMind's MCP tools over stateless HTTP.")
     _configure_logging()
     host = os.getenv("HYDRAMIND_MCP_HOST", "127.0.0.1")
     port = _bounded_int("HYDRAMIND_MCP_PORT", default=8788, minimum=1, maximum=65535)
