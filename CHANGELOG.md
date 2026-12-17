@@ -24,6 +24,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Reorganized the README with a quickstart, architecture diagrams, roadmap, and
   contribution guidance.
 
+### Fixed
+
+- Recall now matches text in any script. Chinese, Russian, Hindi, and other non-Latin
+  queries previously scored zero even on exact matches, and accented Latin words were
+  cut off at the first accent (#28). English scoring is unchanged.
+
 ## [0.3.0] - 2026-08-17
 
 First public release, built for Hack Hydra Track 03.

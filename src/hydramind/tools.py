@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import fcntl
+import functools
 import hashlib
 import os
 import re
 import secrets
 import threading
+import unicodedata
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -111,6 +113,10 @@ MAX_MEMORY_REFS = 64
 MIN_RECALL_RELEVANCE = 0.8
 
 _TOKEN_PATTERN = re.compile(r"[a-z0-9_]+")
+# Han ideographs and kana are written without spaces between words.
+_CJK_RUN = re.compile(
+    "([\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003134f]+)"
+)
 _STOPWORDS = {
     "a",
     "an",
@@ -1360,11 +1366,45 @@ def _json_scalar(value: object) -> object:
 
 
 def _keywords(value: str) -> set[str]:
-    return {
-        _stem(token)
-        for token in _TOKEN_PATTERN.findall(value.casefold())
-        if token not in _STOPWORDS
-    }
+    return {_stem(token) for token in _tokens(value) if token not in _STOPWORDS}
+
+
+def _tokens(value: str) -> list[str]:
+    text = value.casefold()
+    if text.isascii():
+        return _TOKEN_PATTERN.findall(text)
+    # NFKC makes composed/decomposed accents and full/half-width forms compare equal.
+    text = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", text).casefold())
+    tokens: list[str] = []
+    for word in _unicode_word_pattern().findall(text):
+        for index, piece in enumerate(_CJK_RUN.split(word)):
+            if not piece:
+                continue
+            if index % 2:
+                # Overlapping bigrams let a short query match inside an unsegmented sentence.
+                tokens.extend(piece[i : i + 2] for i in range(max(1, len(piece) - 1)))
+            else:
+                tokens.append(piece)
+    return tokens
+
+
+@functools.cache
+def _unicode_word_pattern() -> re.Pattern[str]:
+    # `\w` excludes combining marks, which would split words in scripts such as Devanagari.
+    # Matching `\w` first keeps the common case fast; marks are checked only after it fails.
+    marks = [
+        code_point
+        for code_point in [*range(0x20000), *range(0xE0100, 0xE01F0)]
+        if unicodedata.category(chr(code_point))[0] == "M"
+    ]
+    ranges: list[str] = []
+    start = previous = marks[0]
+    for code_point in [*marks[1:], -1]:
+        if code_point != previous + 1:
+            ranges.append(f"{re.escape(chr(start))}-{re.escape(chr(previous))}")
+            start = code_point
+        previous = code_point
+    return re.compile(rf"\w+(?:[{''.join(ranges)}]+\w*)*")
 
 
 def _stem(token: str) -> str:

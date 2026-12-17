@@ -447,6 +447,13 @@ what is future work.
 
 - **Lexical, not semantic.** Conflict detection and relevance use transparent keyword
   heuristics. `conflict.py` isolates the classifier so it can be replaced.
+- **Language support.** Recall matches words in any script. Text is NFKC-normalized
+  and case-folded, so composed and decomposed accents and full-width characters
+  compare equal, but accents still matter (`cafe` does not match `café`). Chinese and
+  Japanese text is split into overlapping two-character pieces, so `部署` matches
+  inside `生产部署需要批准`. Thai, Lao, Khmer, and Burmese are not segmented, so only
+  exact runs of text between spaces or punctuation match. Stopwords, word-ending
+  variants, and conflict detection are English-only.
 - **Bounded graph work.** Trust propagation stops at two hops. Traces stop at three
   hops and 100 paths. Recall returns at most 100 ranked results.
 - **Recall scans the scope.** Every eligible candidate in a scope is scored. Large
