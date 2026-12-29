@@ -23,6 +23,7 @@ import {
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, Conflict, GraphState, Memory, MemoryTrace, RecalledMemory, Revision, TimelineEntry } from "./api";
 import HydraMark from "./BrandMark";
+import { edgeGeometry, indexPositionedNodes, type PositionedNode } from "./graphEdges";
 
 type View = "memories" | "recall" | "timeline" | "graph" | "conflicts";
 
@@ -344,6 +345,7 @@ function GraphView({
 }) {
   const [fitKey, setFitKey] = useState(0);
   const nodes = useMemo(() => layoutNodes(graph.memories), [graph.memories, fitKey]);
+  const nodesById = useMemo(() => indexPositionedNodes(nodes), [nodes]);
   const canvasHeight = Math.max(500, Math.ceil(nodes.length / 4) * 180 + 60);
   return (
     <section className="graph-panel">
@@ -376,13 +378,13 @@ function GraphView({
             </marker>
           </defs>
           {graph.contradictions.map((edge) => (
-            <GraphEdge key={`${edge.source}-${edge.target}`} edge={edge} nodes={nodes} kind="contradiction" />
+            <GraphEdge key={`${edge.source}-${edge.target}`} edge={edge} nodesById={nodesById} kind="contradiction" />
           ))}
           {graph.derivations.map((edge) => (
-            <GraphEdge key={`${edge.source}-${edge.target}`} edge={edge} nodes={nodes} kind="derivation" />
+            <GraphEdge key={`${edge.source}-${edge.target}`} edge={edge} nodesById={nodesById} kind="derivation" />
           ))}
           {graph.revisions.map((edge) => (
-            <GraphEdge key={`${edge.source}-${edge.target}`} edge={edge} nodes={nodes} kind="revision" />
+            <GraphEdge key={`${edge.source}-${edge.target}`} edge={edge} nodesById={nodesById} kind="revision" />
           ))}
         </svg>
         <div className="canvas-grid" aria-hidden="true" />
@@ -427,33 +429,24 @@ function GraphView({
   );
 }
 
-type PositionedNode = { memory: Memory; x: number; y: number };
-
 function GraphEdge({
   edge,
-  nodes,
+  nodesById,
   kind,
 }: {
   edge: { source: string; target: string };
-  nodes: PositionedNode[];
+  nodesById: ReadonlyMap<string, PositionedNode>;
   kind: "contradiction" | "derivation" | "revision";
 }) {
-  const source = nodes.find((node) => node.memory.id === edge.source);
-  const target = nodes.find((node) => node.memory.id === edge.target);
-  if (!source || !target) return null;
-  const startX = source.x + 90;
-  const startY = source.y + 62;
-  const endX = target.x + 90;
-  const endY = target.y + 62;
-  const labelX = (startX + endX) / 2;
-  const labelY = (startY + endY) / 2 - 8;
+  const geometry = edgeGeometry(edge, nodesById);
+  if (!geometry) return null;
   return (
     <g className={`graph-edge ${kind}`}>
       <path
-        d={`M ${startX} ${startY} C ${startX} ${(startY + endY) / 2}, ${endX} ${(startY + endY) / 2}, ${endX} ${endY}`}
+        d={geometry.path}
         markerEnd={`url(#arrow-${kind === "contradiction" ? "red" : kind === "derivation" ? "amber" : "revision"})`}
       />
-      <text x={labelX} y={labelY}>
+      <text x={geometry.labelX} y={geometry.labelY}>
         {kind === "contradiction" ? "CONTRADICTS" : kind === "derivation" ? "DERIVED_FROM" : "SUPERSEDED_BY"}
       </text>
     </g>
