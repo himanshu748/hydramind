@@ -9,6 +9,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `hydramind`, `hydramind-http`, and `hydramind-ui` support `--help` and `--version`
+  without HydraDB. The commands and MCP server report the installed package version.
 - Documentation in `docs/`: architecture, graph model with ready-to-run Cypher
   queries, and trust model with a worked example.
 - CodeQL scanning for Python, TypeScript, and GitHub Actions.

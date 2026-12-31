@@ -28,6 +28,7 @@ classifiers = [
 dependencies = [
   "mcp>=2,<3",
   "neo4j>=5.28,<7",
+  "typing-extensions>=4.12,<5",
 ]
 
 [project.urls]

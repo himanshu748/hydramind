@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 from urllib.parse import parse_qs, urlparse
 
+from hydramind._cli import handle_info_flags
 from hydramind.db import HydraDB, HydraDBError
 from hydramind.tools import MemoryService
 
@@ -406,6 +407,7 @@ def _required_text(value: str, name: str) -> str:
 def main() -> None:
     """Verify HydraDB and serve the built dashboard on a local HTTP endpoint."""
 
+    handle_info_flags("hydramind-ui", "Serve the HydraMind web dashboard.")
     module_root = Path(__file__).resolve().parent
     source_static_root = module_root.parents[1] / "ui" / "dist"
     packaged_static_root = module_root / "ui"

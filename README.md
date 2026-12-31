@@ -133,6 +133,15 @@ python3 -m venv .venv
 
 </details>
 
+Check the installed version before configuring HydraDB. All three commands
+support `--version` and `--help` without starting a server or connecting to a database.
+
+```bash
+.venv/bin/hydramind --version
+.venv/bin/hydramind-http --version
+.venv/bin/hydramind-ui --version
+```
+
 ### 2. Point it at HydraDB
 
 ```bash
